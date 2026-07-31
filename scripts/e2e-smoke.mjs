@@ -21,6 +21,8 @@ const RPC = 'https://ethereum-sepolia-rpc.publicnode.com'
 const VAULT = '0xf4817d663A88701e81eC20D82c074872C91086dD'
 const TOKEN = '0xdCEaddC6De5612e008e39e9D0A249f8af9425bC4'
 const PORT = 4173
+// Point at the deployed app to verify the real thing: BASE_URL=https://… node scripts/e2e-smoke.mjs
+const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`
 
 const senderPk = process.env.PRIVATE_KEY
 const recipientPk = process.env.RECIPIENT_PK
@@ -98,7 +100,7 @@ async function withPage(account, fn) {
 
   page.on('pageerror', (e) => check('no page errors', false, e.message))
 
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
+  await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
   try {
     await fn(page)
   } finally {
@@ -128,11 +130,11 @@ async function main() {
   // Let a few seconds of value unlock before the recipient looks at it.
   await new Promise((r) => setTimeout(r, 8_000))
 
-  const preview = spawn('npx', ['vite', 'preview', '--port', String(PORT)], {
-    stdio: 'ignore',
-    detached: true,
-  })
-  await new Promise((r) => setTimeout(r, 3_000))
+  // Only serve locally when we're not testing an already-deployed URL.
+  const preview = process.env.BASE_URL
+    ? null
+    : spawn('npx', ['vite', 'preview', '--port', String(PORT)], { stdio: 'ignore', detached: true })
+  if (preview) await new Promise((r) => setTimeout(r, 3_000))
 
   try {
     /* ---------------- recipient: sees and claims ---------------- */
@@ -220,14 +222,14 @@ async function main() {
     /* ---------------- no wallet: degrades honestly ---------------- */
     const browser = await chromium.launch()
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
-    await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
+    await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
     await page.waitForSelector('text=SEND AN ALLOWANCE', { timeout: 10_000 })
     const noWallet = await page.locator('body').innerText()
     check('no-wallet state explains itself', /No wallet detected/.test(noWallet))
     await browser.close()
   } finally {
     try {
-      process.kill(-preview.pid)
+      if (preview) process.kill(-preview.pid)
     } catch {
       /* already gone */
     }
