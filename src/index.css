@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+/**
+ * Driply design system.
+ *
+ * Grayscale only — no brand accent. The reference gets its colour from
+ * photography, and a wallet screen has none, so colour stays out entirely and
+ * hierarchy is carried by weight, size and case instead.
+ */
+@theme {
+  --color-ink: #141414;
+  --color-cream: #f7f6f2;
+  --color-ash: #8c8c86;
+  --color-line: #e2e0da;
+  --color-paper: #ffffff;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-cream);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Never let a long address force the page to scroll sideways. */
+  * {
+    min-width: 0;
+  }
+}
+
+@layer components {
+  /**
+   * The signature move from the reference: one line, two weights, two colours.
+   * Emphasised words are heavy and near-black, connective words light and gray.
+   */
+  .headline {
+    @apply uppercase leading-[0.95] tracking-[0.01em];
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+  }
+  .headline-strong {
+    @apply font-bold text-ink;
+  }
+  .headline-soft {
+    @apply font-light text-ash;
+  }
+
+  /* Hero stat: the role photography plays on the reference site. */
+  .hero-figure {
+    @apply font-bold text-ink tracking-[-0.035em] leading-[0.88];
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(3.25rem, 17vw, 5rem);
+  }
+
+  .label {
+    @apply text-[0.6875rem] font-light uppercase tracking-[0.18em] text-ash;
+  }
+
+  /* Pill buttons only, always with a trailing chevron. */
+  .pill {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5
+           text-sm font-medium tracking-[0.01em] transition
+           disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  /* Variants are composed with .pill at the call site: `class="pill pill-primary"`.
+     Tailwind v4 can't @apply a custom class, so they stay separate here. */
+  .pill-primary {
+    @apply bg-ink text-paper active:scale-[0.98];
+  }
+  .pill-outline {
+    @apply border bg-transparent text-ink active:scale-[0.98];
+    border-color: rgb(20 20 20 / 0.25);
+  }
+  .pill-invert {
+    @apply bg-paper text-ink active:scale-[0.98];
+  }
+
+  /* Floating annotation badge with its own circular icon token. */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pr-4 pl-1.5
+           text-xs font-medium text-paper;
+  }
+  .chip-token {
+    @apply grid h-5 w-5 place-items-center rounded-full text-[0.625rem];
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-line bg-paper px-4 py-3.5
+           text-base font-medium text-ink outline-none transition;
+  }
+  .field::placeholder {
+    @apply font-light text-ash;
+  }
+  .field:focus {
+    border-color: rgb(20 20 20 / 0.4);
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-paper p-5;
+  }
+}
+
+@keyframes drip-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: drip-rise 0.32s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
